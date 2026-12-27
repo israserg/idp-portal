@@ -3,9 +3,9 @@ import { HomePageWidgetBlueprint } from '@backstage/plugin-home-react/alpha';
 import { MarkdownContent } from '@backstage/core-components';
 
 const content = `
-## Welcome to Backstage! 👋
+## Welcome to IsraHub! 👋
 
-Backstage is your developer portal — a single place to manage all your
+IsraHub is your developer portal — a single place to manage all your
 software, services, and documentation.
 
 ### Quick Start

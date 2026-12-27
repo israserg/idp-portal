@@ -1,5 +1,5 @@
 app:
-  title: Scaffolded Backstage App
+  title: IsraHub
   baseUrl: http://localhost:3000
 
   # Enable all packages by default, this will discover packages from packages/app/package.json
@@ -95,7 +95,7 @@ app:
               height: 4
 
 organization:
-  name: My Company
+  name: IsraHub
 
 backend:
   # Used for enabling authentication, secret is shared by all backend plugins
@@ -190,6 +190,12 @@ catalog:
     # Local example data, file locations are relative to the backend process, typically `packages/backend`
     - type: file
       target: ../../examples/entities.yaml
+
+    # Sample environments
+    - type: file
+      target: ../../examples/environments.yaml
+      rules:
+        - allow: [Group, System, Resource]
 
     # Local example template
     - type: file

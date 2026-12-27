@@ -1,0 +1,22 @@
+/* Accent colour for Backstage UI components */
+[data-theme-mode='light'][data-theme-mode] {
+  --bui-ring: #1565c0;
+  --bui-accent-bg: #1565c0;
+  --bui-accent-bg-hover: #0f4c91;
+  --bui-accent-fg: #ffffff;
+  --bui-bg-solid: #1565c0;
+  --bui-bg-solid-hover: #0f4c91;
+  --bui-bg-solid-pressed: #0f4c91;
+  --bui-fg-solid: #ffffff;
+}
+
+[data-theme-mode='dark'][data-theme-mode] {
+  --bui-ring: #64b5f6;
+  --bui-accent-bg: #64b5f6;
+  --bui-accent-bg-hover: #90caf9;
+  --bui-accent-fg: #101821;
+  --bui-bg-solid: #64b5f6;
+  --bui-bg-solid-hover: #90caf9;
+  --bui-bg-solid-pressed: #90caf9;
+  --bui-fg-solid: #101821;
+}

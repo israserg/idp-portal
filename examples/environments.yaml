@@ -1,0 +1,128 @@
+# Sample environments, all invented
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: platform-team
+  title: Platform Team
+  description: Sample team
+spec:
+  type: team
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: qa-team
+  title: QA Team
+  description: Sample team
+spec:
+  type: team
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: onprem-lab
+  title: On-prem lab
+  description: Sample data. Physical servers and VMs in the office lab
+spec:
+  owner: platform-team
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: cloud
+  title: Cloud
+  description: Sample data. Shared clusters in public cloud
+spec:
+  owner: platform-team
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: srv-01
+  title: Server 01
+  description: Hypervisor host, 32 CPU, 256 GB
+  tags: [shared, healthy]
+spec:
+  type: physical-server
+  owner: platform-team
+  system: onprem-lab
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: vm-qa-01
+  title: QA VM 01
+  description: Allocated to guest for regression tests
+  tags: [allocated, healthy]
+spec:
+  type: virtual-machine
+  owner: qa-team
+  system: onprem-lab
+  dependsOn: [resource:default/srv-01]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: vm-qa-02
+  title: QA VM 02
+  description: Free to take
+  tags: [free, healthy]
+spec:
+  type: virtual-machine
+  owner: qa-team
+  system: onprem-lab
+  dependsOn: [resource:default/srv-01]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: k3s-mini
+  title: k3s mini cluster
+  description: Three node k3s cluster on VMs
+  tags: [locked, degraded]
+spec:
+  type: kubernetes-cluster
+  owner: platform-team
+  system: onprem-lab
+  dependsOn: [resource:default/srv-01]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: eks-shared
+  title: EKS shared cluster
+  description: Big shared cluster for dev namespaces
+  tags: [shared, healthy]
+spec:
+  type: kubernetes-cluster
+  owner: platform-team
+  system: cloud
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: ns-dev-alpha
+  title: Namespace dev-alpha
+  description: Isolated dev namespace
+  tags: [allocated, healthy]
+spec:
+  type: namespace
+  owner: platform-team
+  system: cloud
+  dependsOn: [resource:default/eks-shared]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: ns-dev-beta
+  title: Namespace dev-beta
+  description: Not deployed yet
+  tags: [free, not-deployed]
+spec:
+  type: namespace
+  owner: platform-team
+  system: cloud
+  dependsOn: [resource:default/eks-shared]
