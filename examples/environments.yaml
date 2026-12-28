@@ -44,7 +44,11 @@ metadata:
   name: srv-01
   title: Server 01
   description: Hypervisor host, 32 CPU, 256 GB
-  tags: [shared, healthy]
+  annotations:
+    israhub.io/shared: 'true'
+    israhub.io/address: 10.0.10.5
+    israhub.io/platform: Ubuntu 24.04 + KVM
+    israhub.io/capacity: 32 CPU, 256 GB
 spec:
   type: physical-server
   owner: platform-team
@@ -55,8 +59,11 @@ kind: Resource
 metadata:
   name: vm-qa-01
   title: QA VM 01
-  description: Allocated to guest for regression tests
-  tags: [allocated, healthy]
+  description: Regression test machine
+  annotations:
+    israhub.io/address: 10.0.10.21
+    israhub.io/platform: Rocky Linux 9
+    israhub.io/capacity: 4 CPU, 16 GB
 spec:
   type: virtual-machine
   owner: qa-team
@@ -68,8 +75,11 @@ kind: Resource
 metadata:
   name: vm-qa-02
   title: QA VM 02
-  description: Free to take
-  tags: [free, healthy]
+  description: Spare test machine
+  annotations:
+    israhub.io/address: 10.0.10.22
+    israhub.io/platform: Rocky Linux 9
+    israhub.io/capacity: 4 CPU, 16 GB
 spec:
   type: virtual-machine
   owner: qa-team
@@ -82,7 +92,10 @@ metadata:
   name: k3s-mini
   title: k3s mini cluster
   description: Three node k3s cluster on VMs
-  tags: [locked, degraded]
+  annotations:
+    israhub.io/address: 10.0.10.30
+    israhub.io/platform: k3s 1.33
+    israhub.io/capacity: 3 nodes, 12 CPU, 48 GB
 spec:
   type: kubernetes-cluster
   owner: platform-team
@@ -95,7 +108,11 @@ metadata:
   name: eks-shared
   title: EKS shared cluster
   description: Big shared cluster for dev namespaces
-  tags: [shared, healthy]
+  annotations:
+    israhub.io/shared: 'true'
+    israhub.io/address: eks-shared.example.internal
+    israhub.io/platform: EKS 1.34
+    israhub.io/capacity: 6 nodes, 48 CPU, 192 GB
 spec:
   type: kubernetes-cluster
   owner: platform-team
@@ -107,7 +124,10 @@ metadata:
   name: ns-dev-alpha
   title: Namespace dev-alpha
   description: Isolated dev namespace
-  tags: [allocated, healthy]
+  annotations:
+    israhub.io/address: alpha.dev.example.internal
+    israhub.io/platform: Kubernetes namespace
+    israhub.io/capacity: quota 4 CPU, 8 GB
 spec:
   type: namespace
   owner: platform-team
@@ -119,8 +139,11 @@ kind: Resource
 metadata:
   name: ns-dev-beta
   title: Namespace dev-beta
-  description: Not deployed yet
-  tags: [free, not-deployed]
+  description: Isolated dev namespace
+  annotations:
+    israhub.io/address: beta.dev.example.internal
+    israhub.io/platform: Kubernetes namespace
+    israhub.io/capacity: quota 4 CPU, 8 GB
 spec:
   type: namespace
   owner: platform-team
