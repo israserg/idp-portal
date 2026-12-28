@@ -1,0 +1,15 @@
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: ns-dev-alpha
+  title: Namespace dev-alpha
+  description: Isolated dev namespace
+  annotations:
+    israhub.io/address: alpha.dev.example.internal
+    israhub.io/platform: Kubernetes namespace
+    israhub.io/capacity: quota 4 CPU, 8 GB
+spec:
+  type: namespace
+  owner: platform-team
+  system: cloud
+  dependsOn: [resource:default/eks-shared]

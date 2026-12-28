@@ -1,0 +1,15 @@
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: vm-qa-02
+  title: QA VM 02
+  description: Spare test machine
+  annotations:
+    israhub.io/address: 10.0.10.22
+    israhub.io/platform: Rocky Linux 9
+    israhub.io/capacity: 4 CPU, 16 GB
+spec:
+  type: virtual-machine
+  owner: qa-team
+  system: onprem-lab
+  dependsOn: [resource:default/srv-01]

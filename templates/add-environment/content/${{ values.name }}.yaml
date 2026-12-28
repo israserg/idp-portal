@@ -1,0 +1,20 @@
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: ${{ values.name | dump }}
+  title: ${{ values.title | dump }}
+  description: ${{ values.description | dump }}
+  annotations:
+    israhub.io/address: ${{ values.address | dump }}
+    israhub.io/platform: ${{ values.platform | dump }}
+    israhub.io/capacity: ${{ values.capacity | dump }}
+{%- if values.shared %}
+    israhub.io/shared: 'true'
+{%- endif %}
+spec:
+  type: ${{ values.type | dump }}
+  owner: ${{ values.team | dump }}
+  system: ${{ values.site | dump }}
+{%- if values.parent %}
+  dependsOn: [${{ values.parent | dump }}]
+{%- endif %}

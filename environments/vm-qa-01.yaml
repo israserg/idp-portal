@@ -1,0 +1,15 @@
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: vm-qa-01
+  title: QA VM 01
+  description: Regression test machine
+  annotations:
+    israhub.io/address: 10.0.10.21
+    israhub.io/platform: Rocky Linux 9
+    israhub.io/capacity: 4 CPU, 16 GB
+spec:
+  type: virtual-machine
+  owner: qa-team
+  system: onprem-lab
+  dependsOn: [resource:default/srv-01]

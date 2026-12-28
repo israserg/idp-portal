@@ -1,0 +1,15 @@
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: k3s-mini
+  title: k3s mini cluster
+  description: Three node k3s cluster on VMs
+  annotations:
+    israhub.io/address: 10.0.10.30
+    israhub.io/platform: k3s 1.33
+    israhub.io/capacity: 3 nodes, 12 CPU, 48 GB
+spec:
+  type: kubernetes-cluster
+  owner: platform-team
+  system: onprem-lab
+  dependsOn: [resource:default/srv-01]

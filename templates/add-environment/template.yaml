@@ -1,0 +1,119 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: add-environment
+  title: Add environment
+  description: Opens a pull request that adds an environment to the inventory
+  tags: [environments]
+spec:
+  owner: platform-team
+  type: environment
+
+  parameters:
+    - title: What is it
+      required: [name, title, type, description]
+      properties:
+        name:
+          title: ID
+          type: string
+          description: Lower case letters, digits and dashes, for example vm-qa-03. Also the file name
+          pattern: '^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$'
+          ui:autofocus: true
+        title:
+          title: Display name
+          type: string
+          maxLength: 80
+        type:
+          title: Type
+          type: string
+          enum:
+            [physical-server, virtual-machine, kubernetes-cluster, namespace]
+          enumNames:
+            [Physical server, Virtual machine, Kubernetes cluster, Namespace]
+        description:
+          title: Description
+          type: string
+          maxLength: 200
+
+    - title: Where it is and who owns it
+      required: [site, team]
+      properties:
+        site:
+          title: Site
+          type: string
+          ui:field: EntityPicker
+          ui:options:
+            allowArbitraryValues: false
+            catalogFilter:
+              kind: System
+              spec.type: site
+        team:
+          title: Owning team
+          type: string
+          ui:field: EntityPicker
+          ui:options:
+            allowArbitraryValues: false
+            catalogFilter:
+              kind: Group
+        parent:
+          title: Runs on
+          type: string
+          description: Leave empty if it does not run on another environment
+          ui:field: EntityPicker
+          ui:options:
+            allowArbitraryValues: false
+            catalogFilter:
+              kind: Resource
+              spec.type: [physical-server, virtual-machine, kubernetes-cluster]
+
+    - title: Details
+      required: [address, platform, capacity]
+      properties:
+        address:
+          title: Address
+          type: string
+          description: IP address or host name
+          maxLength: 120
+        platform:
+          title: Platform
+          type: string
+          description: For example Rocky Linux 9
+          maxLength: 80
+        capacity:
+          title: Capacity
+          type: string
+          description: For example 4 CPU, 16 GB
+          maxLength: 80
+        shared:
+          title: Shared
+          type: boolean
+          description: Shared environments cannot be allocated to one person
+          default: false
+
+  steps:
+    - id: render
+      name: Write the environment file
+      action: fetch:template
+      input:
+        url: ./content
+        values: ${{ parameters }}
+
+    - id: pr
+      name: Open pull request
+      action: publish:github:pull-request
+      input:
+        repoUrl: github.com?owner=israserg&repo=idp-portal
+        branchName: add-environment-${{ parameters.name }}
+        targetBranchName: main
+        targetPath: environments
+        title: Add environment ${{ parameters.name }}
+        commitMessage: Add environment ${{ parameters.name }}
+        description: |
+          Requested in IsraHub by ${{ user.ref }}.
+
+          Check that the file is new. A change to an existing file means the ID is already taken.
+
+  output:
+    links:
+      - title: Review the pull request
+        url: ${{ steps['pr'].output.remoteUrl }}

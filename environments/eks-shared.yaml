@@ -1,0 +1,15 @@
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: eks-shared
+  title: EKS shared cluster
+  description: Big shared cluster for dev namespaces
+  annotations:
+    israhub.io/shared: 'true'
+    israhub.io/address: eks-shared.example.internal
+    israhub.io/platform: EKS 1.34
+    israhub.io/capacity: 6 nodes, 48 CPU, 192 GB
+spec:
+  type: kubernetes-cluster
+  owner: platform-team
+  system: cloud

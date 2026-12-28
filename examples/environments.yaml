@@ -1,4 +1,4 @@
-# Sample environments, all invented
+# Teams and sites (invented). Environments are in ../environments
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Group
@@ -27,6 +27,7 @@ metadata:
   title: On-prem lab
   description: Sample data. Physical servers and VMs in the office lab
 spec:
+  type: site
   owner: platform-team
 ---
 apiVersion: backstage.io/v1alpha1
@@ -36,116 +37,5 @@ metadata:
   title: Cloud
   description: Sample data. Shared clusters in public cloud
 spec:
+  type: site
   owner: platform-team
----
-apiVersion: backstage.io/v1alpha1
-kind: Resource
-metadata:
-  name: srv-01
-  title: Server 01
-  description: Hypervisor host, 32 CPU, 256 GB
-  annotations:
-    israhub.io/shared: 'true'
-    israhub.io/address: 10.0.10.5
-    israhub.io/platform: Ubuntu 24.04 + KVM
-    israhub.io/capacity: 32 CPU, 256 GB
-spec:
-  type: physical-server
-  owner: platform-team
-  system: onprem-lab
----
-apiVersion: backstage.io/v1alpha1
-kind: Resource
-metadata:
-  name: vm-qa-01
-  title: QA VM 01
-  description: Regression test machine
-  annotations:
-    israhub.io/address: 10.0.10.21
-    israhub.io/platform: Rocky Linux 9
-    israhub.io/capacity: 4 CPU, 16 GB
-spec:
-  type: virtual-machine
-  owner: qa-team
-  system: onprem-lab
-  dependsOn: [resource:default/srv-01]
----
-apiVersion: backstage.io/v1alpha1
-kind: Resource
-metadata:
-  name: vm-qa-02
-  title: QA VM 02
-  description: Spare test machine
-  annotations:
-    israhub.io/address: 10.0.10.22
-    israhub.io/platform: Rocky Linux 9
-    israhub.io/capacity: 4 CPU, 16 GB
-spec:
-  type: virtual-machine
-  owner: qa-team
-  system: onprem-lab
-  dependsOn: [resource:default/srv-01]
----
-apiVersion: backstage.io/v1alpha1
-kind: Resource
-metadata:
-  name: k3s-mini
-  title: k3s mini cluster
-  description: Three node k3s cluster on VMs
-  annotations:
-    israhub.io/address: 10.0.10.30
-    israhub.io/platform: k3s 1.33
-    israhub.io/capacity: 3 nodes, 12 CPU, 48 GB
-spec:
-  type: kubernetes-cluster
-  owner: platform-team
-  system: onprem-lab
-  dependsOn: [resource:default/srv-01]
----
-apiVersion: backstage.io/v1alpha1
-kind: Resource
-metadata:
-  name: eks-shared
-  title: EKS shared cluster
-  description: Big shared cluster for dev namespaces
-  annotations:
-    israhub.io/shared: 'true'
-    israhub.io/address: eks-shared.example.internal
-    israhub.io/platform: EKS 1.34
-    israhub.io/capacity: 6 nodes, 48 CPU, 192 GB
-spec:
-  type: kubernetes-cluster
-  owner: platform-team
-  system: cloud
----
-apiVersion: backstage.io/v1alpha1
-kind: Resource
-metadata:
-  name: ns-dev-alpha
-  title: Namespace dev-alpha
-  description: Isolated dev namespace
-  annotations:
-    israhub.io/address: alpha.dev.example.internal
-    israhub.io/platform: Kubernetes namespace
-    israhub.io/capacity: quota 4 CPU, 8 GB
-spec:
-  type: namespace
-  owner: platform-team
-  system: cloud
-  dependsOn: [resource:default/eks-shared]
----
-apiVersion: backstage.io/v1alpha1
-kind: Resource
-metadata:
-  name: ns-dev-beta
-  title: Namespace dev-beta
-  description: Isolated dev namespace
-  annotations:
-    israhub.io/address: beta.dev.example.internal
-    israhub.io/platform: Kubernetes namespace
-    israhub.io/capacity: quota 4 CPU, 8 GB
-spec:
-  type: namespace
-  owner: platform-team
-  system: cloud
-  dependsOn: [resource:default/eks-shared]

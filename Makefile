@@ -19,7 +19,8 @@ db: .env
 	docker compose up -d --wait
 
 dev: db
-	set -a && . ./.env && set +a && yarn start
+	@# Backstage refuses to start with an empty GitHub token, so drop it when unset
+	set -a && . ./.env && set +a && { [ -n "$$GITHUB_TOKEN" ] || unset GITHUB_TOKEN; } && yarn start $(ARGS)
 
 db-stop:
 	docker compose stop

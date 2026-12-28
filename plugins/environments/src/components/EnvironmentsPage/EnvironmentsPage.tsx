@@ -7,6 +7,7 @@ import {
   Container,
   Flex,
   Header,
+  ButtonLink,
   SearchField,
   Select,
   Table,
@@ -120,7 +121,14 @@ export const EnvironmentsPage = () => {
 
   return (
     <>
-      <Header title="Environments" />
+      <Header
+        title="Environments"
+        customActions={
+          <ButtonLink href="/create/templates/default/add-environment">
+            Add environment
+          </ButtonLink>
+        }
+      />
       <Container>
         <Flex direction="column" gap="4">
           <Text color="secondary">

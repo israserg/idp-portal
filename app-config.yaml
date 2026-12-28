@@ -203,11 +203,24 @@ catalog:
     - type: file
       target: ../../examples/entities.yaml
 
-    # Sample environments
+    # Sample teams and sites
     - type: file
       target: ../../examples/environments.yaml
       rules:
-        - allow: [Group, System, Resource]
+        - allow: [Group, System]
+
+    # Environments, one file each. Read from GitHub, so a merged pull request
+    # shows up without a local `git pull`
+    - type: url
+      target: https://github.com/israserg/idp-portal/blob/main/environments/*.yaml
+      rules:
+        - allow: [Resource]
+
+    # Form that opens a pull request with a new environment
+    - type: file
+      target: ../../templates/add-environment/template.yaml
+      rules:
+        - allow: [Template]
 
     # Local example template
     - type: file

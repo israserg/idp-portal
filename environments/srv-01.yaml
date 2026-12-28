@@ -1,0 +1,15 @@
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: srv-01
+  title: Server 01
+  description: Hypervisor host, 32 CPU, 256 GB
+  annotations:
+    israhub.io/shared: 'true'
+    israhub.io/address: 10.0.10.5
+    israhub.io/platform: Ubuntu 24.04 + KVM
+    israhub.io/capacity: 32 CPU, 256 GB
+spec:
+  type: physical-server
+  owner: platform-team
+  system: onprem-lab
