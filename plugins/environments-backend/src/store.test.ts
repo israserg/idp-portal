@@ -1,4 +1,5 @@
 import { mockServices, TestDatabases } from '@backstage/backend-test-utils';
+import { Runs } from './runs';
 import { EnvironmentStore } from './store';
 
 const alice = { ref: 'user:default/alice', isAdmin: false };
@@ -60,5 +61,44 @@ describe('EnvironmentStore', () => {
     await expect(
       store.apply({ ...vm, shared: true, action: 'allocate', actor: bob }),
     ).rejects.toThrow('Shared');
+  });
+
+  it('controls who can deploy and allows one run at a time', async () => {
+    const store = await setup();
+    const run = (id: string, actor: typeof alice, shared = false) =>
+      store.createRun({ ...vm, shared, id, action: 'deploy', actor });
+
+    await expect(run('1', alice)).rejects.toThrow('Allocate it first');
+    await expect(run('2', alice, true)).rejects.toThrow('platform team');
+    await store.apply({ ...vm, action: 'allocate', actor: alice });
+    await run('3', alice);
+    await expect(run('4', admin)).rejects.toThrow('already in progress');
+
+    await store.updateRun('3', { status: 'success' });
+    await store.apply({ ...vm, action: 'lock', actor: alice });
+    await expect(run('5', admin)).rejects.toThrow('Locked by alice');
+    expect(await store.latestRuns()).toMatchObject([
+      { id: '3', status: 'success' },
+    ]);
+  });
+
+  it('follows a run until it finishes, and records a failed start', async () => {
+    const store = await setup();
+    const runner = {
+      start: jest.fn(),
+      progress: jest.fn().mockResolvedValue({ status: 'success', url: 'u' }),
+    };
+    const runs = new Runs(store, mockServices.logger.mock(), runner);
+    const command = { ...vm, action: 'deploy' as const, actor: admin };
+
+    await runs.start(command);
+    await runs.refresh();
+    expect(await store.latestRuns()).toMatchObject([
+      { status: 'success', url: 'u' },
+    ]);
+
+    runner.start.mockRejectedValue(new Error('GitHub answered 401'));
+    await expect(runs.start(command)).rejects.toThrow('401');
+    expect(await store.latestRuns()).toMatchObject([{ status: 'failed' }]);
   });
 });

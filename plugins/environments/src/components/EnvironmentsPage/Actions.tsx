@@ -3,24 +3,39 @@ import { Button, Flex, Text, TextField } from '@backstage/ui';
 import useAsyncRetry from 'react-use/esm/useAsyncRetry';
 import { useEnvironmentsApi } from '../../data/api';
 import { Environment } from '../../data/model';
-import { Action, userName, Viewer } from '../../data/types';
+import { Action, isActive, userName, Viewer } from '../../data/types';
 
-type Props = { env: Environment; viewer: Viewer; onChange: () => void };
+type Props = {
+  env: Environment;
+  viewer: Viewer;
+  deployEnabled: boolean;
+  onChange: () => void;
+};
 
 /**
  * Buttons for what this user can do now. The backend enforces the same rules,
  * so this only decides what to show.
  */
-export const Actions = ({ env, viewer, onChange }: Props) => {
+export const Actions = ({ env, viewer, deployEnabled, onChange }: Props) => {
   const api = useEnvironmentsApi();
   const [note, setNote] = useState('');
   const [days, setDays] = useState('3');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
-  const history = useAsyncRetry(() => api.history(env.id), [api, env.id]);
+  const history = useAsyncRetry(
+    () => api.history(env.id),
+    [api, env.id, env.run?.status],
+  );
 
   const mine = env.holder === viewer.ref;
+  const mayRun =
+    deployEnabled &&
+    !env.lockedBy &&
+    !isActive(env.run) &&
+    (viewer.isAdmin || (!env.shared && mine));
   const can: Record<Action, boolean> = {
+    deploy: mayRun,
+    destroy: mayRun,
     allocate: !env.shared && !env.holder && !env.lockedBy,
     release: !!env.holder && (mine || viewer.isAdmin),
     lock: !env.lockedBy && (!env.holder || mine || viewer.isAdmin),
@@ -31,6 +46,14 @@ export const Actions = ({ env, viewer, onChange }: Props) => {
   const validDays = Number.isInteger(length) && length >= 1 && length <= 30;
 
   const run = async (action: Action) => {
+    // Destroy cannot be undone, so ask first
+    if (
+      action === 'destroy' &&
+      // eslint-disable-next-line no-alert
+      !window.confirm(`Destroy ${env.title}?`)
+    ) {
+      return;
+    }
     setBusy(true);
     setError(undefined);
     try {
@@ -86,6 +109,11 @@ export const Actions = ({ env, viewer, onChange }: Props) => {
           <Text color="secondary">You cannot change this environment now.</Text>
         )}
       </Flex>
+      {!deployEnabled && (
+        <Text color="secondary">
+          Deploy and destroy are off: no GitHub token is configured.
+        </Text>
+      )}
       {error && <Text role="alert">⚠ {error}</Text>}
       {!!history.value?.items.length && (
         <div>

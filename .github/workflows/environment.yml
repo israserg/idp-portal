@@ -1,0 +1,40 @@
+# Started by the IsraHub portal. It only prints what it was asked to do;
+# Terraform or Ansible steps come later.
+name: environment
+
+# The portal finds its run by the request id in this name
+run-name: ${{ inputs.action }} ${{ inputs.environment }} [${{ inputs.request_id }}]
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Catalog reference of the environment
+        required: true
+        type: string
+      action:
+        required: true
+        type: choice
+        options: [deploy, destroy]
+      request_id:
+        description: Id given by the portal
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency: environment-${{ inputs.environment }}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Run ${{ inputs.action }}
+        # Inputs go through env, so their text is never run as shell code
+        env:
+          ACTION: ${{ inputs.action }}
+          TARGET: ${{ inputs.environment }}
+        run: |
+          echo "Would $ACTION $TARGET"
+          sleep 20

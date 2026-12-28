@@ -8,6 +8,7 @@ import { CatalogService } from '@backstage/plugin-catalog-node';
 import express from 'express';
 import Router from 'express-promise-router';
 import { z } from 'zod/v3';
+import { Runs } from './runs';
 import { Actor, EnvironmentStore } from './store';
 
 const ADMIN_GROUP = 'group:default/platform-team';
@@ -20,7 +21,14 @@ const ENVIRONMENT_TYPES = [
 
 const actionSchema = z.object({
   environment: z.string(),
-  action: z.enum(['allocate', 'release', 'lock', 'unlock']),
+  action: z.enum([
+    'allocate',
+    'release',
+    'lock',
+    'unlock',
+    'deploy',
+    'destroy',
+  ]),
   days: z.number().int().min(1).max(30).optional(),
   note: z.string().max(200).optional(),
 });
@@ -30,11 +38,13 @@ export async function createRouter({
   userInfo,
   catalog,
   store,
+  runs,
 }: {
   httpAuth: HttpAuthService;
   userInfo: UserInfoService;
   catalog: CatalogService;
   store: EnvironmentStore;
+  runs: Runs;
 }): Promise<express.Router> {
   const router = Router();
   router.use(express.json());
@@ -51,7 +61,13 @@ export async function createRouter({
 
   router.get('/states', async (req, res) => {
     const { actor } = await identify(req);
-    res.json({ items: await store.list(), viewer: actor });
+    await runs.refresh();
+    res.json({
+      items: await store.list(),
+      runs: await store.latestRuns(),
+      deployEnabled: runs.enabled,
+      viewer: actor,
+    });
   });
 
   router.get('/history', async (req, res) => {
@@ -79,12 +95,19 @@ export async function createRouter({
       throw new NotFoundError(`No environment ${ref}`);
     }
 
+    const target = {
+      environment: ref,
+      shared: entity.metadata.annotations?.['israhub.io/shared'] === 'true',
+      actor,
+    };
+    if (action === 'deploy' || action === 'destroy') {
+      res.status(202).json(await runs.start({ ...target, action }));
+      return;
+    }
     res.json(
       await store.apply({
-        environment: ref,
-        shared: entity.metadata.annotations?.['israhub.io/shared'] === 'true',
+        ...target,
         action,
-        actor,
         days,
         note: note?.trim() || undefined,
       }),

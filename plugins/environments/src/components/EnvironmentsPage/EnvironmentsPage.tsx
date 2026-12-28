@@ -166,7 +166,12 @@ export const EnvironmentsPage = () => {
             }}
           >
             {selected && data && (
-              <Details env={selected} viewer={data.viewer} onChange={retry} />
+              <Details
+                env={selected}
+                viewer={data.viewer}
+                deployEnabled={data.deployEnabled}
+                onChange={retry}
+              />
             )}
             <Topology
               environments={all}

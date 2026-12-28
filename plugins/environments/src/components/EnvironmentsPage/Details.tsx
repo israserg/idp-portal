@@ -1,13 +1,18 @@
 import { EntityRefLink } from '@backstage/plugin-catalog-react';
-import { Card, CardBody, CardHeader, Text } from '@backstage/ui';
+import { Card, CardBody, CardHeader, Link, Text } from '@backstage/ui';
 import { Environment, ENVIRONMENT_TYPES } from '../../data/model';
 import { userName, Viewer } from '../../data/types';
 import { Actions } from './Actions';
 import { Badge } from './Badge';
 
-type Props = { env: Environment; viewer: Viewer; onChange: () => void };
+type Props = {
+  env: Environment;
+  viewer: Viewer;
+  deployEnabled: boolean;
+  onChange: () => void;
+};
 
-export const Details = ({ env, viewer, onChange }: Props) => {
+export const Details = ({ env, viewer, deployEnabled, onChange }: Props) => {
   const rows = [
     ['Type', ENVIRONMENT_TYPES[env.type]],
     ['Location', env.site],
@@ -22,6 +27,23 @@ export const Details = ({ env, viewer, onChange }: Props) => {
     ['Note', env.note],
     ['Locked by', env.lockedBy],
     ['Lock reason', env.lockNote],
+    [
+      'Last run',
+      env.run && (
+        <>
+          {env.run.action} · {env.run.status}
+          {env.run.url && (
+            <>
+              {' · '}
+              <Link href={env.run.url} target="_blank">
+                open on GitHub
+              </Link>
+            </>
+          )}
+          {env.run.error && <div>{env.run.error}</div>}
+        </>
+      ),
+    ],
   ] as const;
 
   return (
@@ -55,6 +77,7 @@ export const Details = ({ env, viewer, onChange }: Props) => {
           env={env}
           viewer={{ ...viewer, ref: userName(viewer.ref)! }}
           onChange={onChange}
+          deployEnabled={deployEnabled}
         />
         <p>
           <EntityRefLink entityRef={env.entity}>Open in catalog</EntityRefLink>

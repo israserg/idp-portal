@@ -45,6 +45,8 @@
   },
   "files": [
     "dist",
-    "migrations"
-  ]
+    "migrations",
+    "config.d.ts"
+  ],
+  "configSchema": "config.d.ts"
 }

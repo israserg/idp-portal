@@ -1,7 +1,7 @@
 import { ResponseError } from '@backstage/errors';
 import { fetchApiRef, useApi } from '@backstage/frontend-plugin-api';
 import { useMemo } from 'react';
-import { Action, EnvironmentState, HistoryEntry, Viewer } from './types';
+import { Action, EnvironmentState, HistoryEntry, Run, Viewer } from './types';
 
 const BASE = 'plugin://environments';
 
@@ -16,7 +16,12 @@ export function useEnvironmentsApi() {
     };
     return {
       states: () =>
-        request<{ items: EnvironmentState[]; viewer: Viewer }>('/states'),
+        request<{
+          items: EnvironmentState[];
+          runs: Run[];
+          deployEnabled: boolean;
+          viewer: Viewer;
+        }>('/states'),
       history: (environment: string) =>
         request<{ items: HistoryEntry[] }>(
           `/history?environment=${encodeURIComponent(environment)}`,

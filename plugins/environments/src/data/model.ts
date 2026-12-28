@@ -1,5 +1,5 @@
 import { Entity, RELATION_DEPENDS_ON } from '@backstage/catalog-model';
-import { EnvironmentState, Health, Usage, userName } from './types';
+import { EnvironmentState, Health, Run, Usage, userName } from './types';
 
 export const ENVIRONMENT_TYPES: Record<string, string> = {
   'physical-server': 'Physical server',
@@ -17,6 +17,7 @@ export type Environment = {
   note?: string;
   lockedBy?: string;
   lockNote?: string;
+  run?: Run;
   id: string;
   name: string;
   title: string;

@@ -30,6 +30,8 @@ describe('EnvironmentsPage', () => {
                   holder: 'user:default/alice',
                 },
               ],
+              runs: [],
+              deployEnabled: false,
               viewer: { ref: 'user:default/guest', isAdmin: false },
             },
       ),

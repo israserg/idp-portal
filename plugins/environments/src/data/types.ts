@@ -1,6 +1,26 @@
 export type Health = 'healthy' | 'degraded' | 'not-deployed' | 'unknown';
 export type Usage = 'free' | 'allocated' | 'locked' | 'shared';
-export type Action = 'allocate' | 'release' | 'lock' | 'unlock';
+export type Action =
+  | 'allocate'
+  | 'release'
+  | 'lock'
+  | 'unlock'
+  | 'deploy'
+  | 'destroy';
+
+export type Run = {
+  id: string;
+  environment: string;
+  action: 'deploy' | 'destroy';
+  actor: string;
+  status: 'queued' | 'running' | 'success' | 'failed';
+  url?: string;
+  error?: string;
+  createdAt: string;
+};
+
+export const isActive = (run?: Run) =>
+  run?.status === 'queued' || run?.status === 'running';
 
 /** What the environments backend returns for one environment */
 export type EnvironmentState = {
