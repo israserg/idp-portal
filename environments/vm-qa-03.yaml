@@ -1,0 +1,16 @@
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: "vm-qa-03"
+  title: "QA VM 03"
+  description: "Virtual machine for development and tests"
+  annotations:
+    israhub.io/address: "127.0.0.1"
+    israhub.io/platform: "Windows Server 2022"
+    israhub.io/capacity: " 8 CPU, 16 GB"
+    israhub.io/shared: 'true'
+spec:
+  type: "virtual-machine"
+  owner: "group:default/guests"
+  system: "system:default/onprem-lab"
+  dependsOn: ["resource:default/srv-01"]
